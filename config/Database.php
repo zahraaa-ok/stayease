@@ -3,7 +3,7 @@
 
 class Database {
     private $host = "localhost";
-    private $dbname = "stayease_db";
+    private $dbname = "stayease";
     private $username = "root";
     private $password = "";
 
