@@ -173,3 +173,48 @@ button:hover {
     border-radius: 5px;
     font-size: 13px;
 }
+
+
+
+/*reservasi*/
+/* FORM RESERVASI */
+.reservation-container {
+    background: white;
+    padding: 25px;
+    margin-top: 25px;
+    border-radius: 10px;
+    max-width: 750px;
+    box-shadow: 0 3px 10px rgba(0,0,0,0.06);
+}
+
+.reservation-container label {
+    display: block;
+    margin: 15px 0 7px;
+    font-weight: bold;
+}
+
+.reservation-container input,
+.reservation-container select,
+.reservation-container textarea {
+    width: 100%;
+    padding: 12px;
+    border: 1px solid #ddd;
+    border-radius: 6px;
+}
+
+.reservation-container textarea {
+    min-height: 90px;
+    resize: vertical;
+}
+
+.reservation-container button {
+    max-width: 220px;
+}
+
+.reservation-message {
+    background: #e0f2fe;
+    color: #075985;
+    padding: 14px;
+    margin-top: 20px;
+    border-radius: 6px;
+}
