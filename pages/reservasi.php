@@ -157,17 +157,20 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
     <div class="reservation-container">
         <form method="POST">
 
-            <label>Nama Pelanggan</label>
-            <input type="text" name="nama" required>
+            <label for="nama">Nama Pelanggan</label>
+            <input type="text" id="nama" name="nama"
+                placeholder="Masukkan nama lengkap" required>
 
-            <label>Nomor HP</label>
-            <input type="text" name="no_hp" required>
+            <label for="no_hp">Nomor HP</label>
+            <input type="tel" id="no_hp" name="no_hp"
+                placeholder="Masukkan nomor HP" required>
 
-            <label>Alamat</label>
-            <textarea name="alamat" required></textarea>
+            <label for="alamat">Alamat</label>
+            <textarea id="alamat" name="alamat"
+                    placeholder="Masukkan alamat lengkap" required></textarea>
 
-            <label>Pilih Kamar</label>
-            <select name="kamar_id" required>
+            <label for="kamar_id">Pilih Kamar</label>
+            <select id="kamar_id" name="kamar_id" required>
                 <option value="">-- Pilih Kamar --</option>
 
                 <?php foreach ($daftarKamar as $kamar): ?>
@@ -179,11 +182,13 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
                 <?php endforeach; ?>
             </select>
 
-            <label>Tanggal Check-in</label>
-            <input type="date" name="check_in" min="<?= date('Y-m-d') ?>" required>
+            <label for="check_in">Tanggal Check-in</label>
+            <input type="date" id="check_in" name="check_in"
+                min="<?= date('Y-m-d') ?>" required>
 
-            <label>Tanggal Check-out</label>
-            <input type="date" name="check_out" min="<?= date('Y-m-d', strtotime('+1 day')) ?>" required>
+            <label for="check_out">Tanggal Check-out</label>
+            <input type="date" id="check_out" name="check_out"
+                min="<?= date('Y-m-d', strtotime('+1 day')) ?>" required>
 
             <button type="submit">Simpan Reservasi</button>
 
