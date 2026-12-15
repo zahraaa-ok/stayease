@@ -19,10 +19,10 @@ body {
 
     background-image:
         linear-gradient(
-            rgba(12, 45, 35, 0.65),
-            rgba(12, 45, 35, 0.65)
+            rgba(6, 33, 96, 0.35),
+            rgba(2, 24, 77, 0.35)
         ),
-        url("assets/R.jpg");
+        url("../images/stayease.jpeg");
 
     background-size: cover;
     background-position: center;
