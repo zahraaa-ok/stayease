@@ -17,7 +17,7 @@ body {
     display: flex;
     justify-content: center;
     align-items: center;
-    background: #10243e;
+    background: linear-gradient(#10243e, white), url("R.jpg");
 }
 
 .login-container {
