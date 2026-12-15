@@ -22,7 +22,7 @@ body {
             rgba(16, 36, 62, 0.78) 0%,
             rgba(9, 22, 40, 0.85) 100%
         ),
-        url('assets\images\R.jpg') center / cover no-repeat;
+        url('assets/images/R.jpg') center / cover no-repeat;
 }
 
 .login-container {
