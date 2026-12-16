@@ -1,11 +1,4 @@
 <?php
-session_start();
-
-if (isset($_SESSION['user'])) {
-    header("Location: pages/dashboard.php");
-    exit;
-}
-
-header("Location: pages/login.php");
+if (session_status() !== PHP_SESSION_ACTIVE) session_start();
+header('Location: ' . (isset($_SESSION['user']) ? 'pages/dashboard.php' : 'pages/login.php'));
 exit;
-?>

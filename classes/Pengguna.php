@@ -1,21 +1,11 @@
 <?php
-
 class Pengguna {
-
-    protected $nama;
-    protected $email;
-
-    public function __construct($nama, $email) {
+    protected string $nama;
+    protected string $email;
+    public function __construct(string $nama, string $email = '') {
         $this->nama = $nama;
         $this->email = $email;
     }
-
-    public function getNama() {
-        return $this->nama;
-    }
-
-    public function getEmail() {
-        return $this->email;
-    }
-
+    public function getNama(): string { return $this->nama; }
+    public function getEmail(): string { return $this->email; }
 }

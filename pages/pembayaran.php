@@ -1,209 +1,27 @@
 <?php
-session_start();
-
-if (!isset($_SESSION["user"])) {
-    header("Location: login.php");
-    exit;
-}
-
-require_once "../config/Database.php";
-
-$db = new Database();
-$conn = $db->koneksi();
-
-$pesan = "";
-
-$queryReservasi = "
-    SELECT r.id, p.nama, k.nomor_kamar,
-           r.total_harga, r.check_in, r.check_out
-    FROM reservasi r
-    JOIN pelanggan p ON r.pelanggan_id = p.id
-    JOIN kamar k ON r.kamar_id = k.id
-    WHERE r.status = 'menunggu'
-    ORDER BY r.id DESC
-";
-
-$daftarReservasi = $conn->query($queryReservasi)
-                        ->fetchAll(PDO::FETCH_ASSOC);
-
-if ($_SERVER["REQUEST_METHOD"] == "POST") {
-    $reservasi_id = (int) $_POST["reservasi_id"];
-    $metode = $_POST["metode"];
-
-    $metodeValid = ["Transfer Bank", "E-Wallet", "Tunai"];
-
+require_once __DIR__ . '/../config/auth.php';
+require_once __DIR__ . '/../config/Database.php';
+require_once __DIR__ . '/../classes/Pembayaran.php';
+$db = new Database(); $conn = $db->koneksi();
+$layananPembayaran = new Pembayaran($conn); $pesan = '';
+if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     try {
-        if ($reservasi_id <= 0 || !in_array($metode, $metodeValid, true)) {
-            throw new Exception("Data pembayaran tidak valid.");
-        }
-
-        $conn->beginTransaction();
-
-        $stmt = $conn->prepare("
-            SELECT id, total_harga, status
-            FROM reservasi
-            WHERE id = ?
-            FOR UPDATE
-        ");
-        $stmt->execute([$reservasi_id]);
-
-        $reservasi = $stmt->fetch(PDO::FETCH_ASSOC);
-
-        if (!$reservasi || $reservasi["status"] != "menunggu") {
-            throw new Exception("Reservasi tidak ditemukan atau sudah dibayar.");
-        }
-
-        $stmtBayar = $conn->prepare("
-            INSERT INTO pembayaran
-            (reservasi_id, metode, jumlah, status)
-            VALUES (?, ?, ?, 'berhasil')
-        ");
-
-        $stmtBayar->execute([
-            $reservasi_id,
-            $metode,
-            $reservasi["total_harga"]
-        ]);
-
-        $stmtUpdate = $conn->prepare("
-            UPDATE reservasi
-            SET status = 'dikonfirmasi'
-            WHERE id = ?
-        ");
-
-        $stmtUpdate->execute([$reservasi_id]);
-
-        $conn->commit();
-
-        $pesan = "Pembayaran berhasil dicatat! Total: Rp" .
-            number_format($reservasi["total_harga"], 0, ',', '.');
-
-        $daftarReservasi = $conn->query($queryReservasi)
-                                ->fetchAll(PDO::FETCH_ASSOC);
-
-    } catch (Exception $e) {
-        if ($conn->inTransaction()) {
-            $conn->rollBack();
-        }
-
-        $pesan = "Pembayaran gagal: " . $e->getMessage();
-    }
+        $total = $layananPembayaran->prosesPembayaran((int)($_POST['reservasi_id'] ?? 0), $_POST['metode'] ?? '');
+        $pesan = 'Pembayaran berhasil dicatat! Total: Rp' . number_format($total,0,',','.');
+    } catch (Throwable $e) { $pesan = 'Pembayaran gagal: ' . $e->getMessage(); }
 }
-
-$queryRiwayat = "
-    SELECT pb.id, p.nama, pb.metode,
-           pb.jumlah, pb.status
-    FROM pembayaran pb
-    JOIN reservasi r ON pb.reservasi_id = r.id
-    JOIN pelanggan p ON r.pelanggan_id = p.id
-    ORDER BY pb.id DESC
-";
-
-$riwayat = $conn->query($queryRiwayat)
-                ->fetchAll(PDO::FETCH_ASSOC);
+$daftarReservasi = $layananPembayaran->getReservasiMenunggu();
+$riwayat = $layananPembayaran->getRiwayat();
 ?>
-
-<!DOCTYPE html>
-<html lang="id">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Pembayaran - StayEase</title>
-    <link rel="stylesheet" href="../assets/css/style.css">
-</head>
-<body>
-
-<div class="sidebar">
-    <h2>StayEase</h2>
-    <a href="dashboard.php">Dashboard</a>
-    <a href="kamar.php">Data Kamar</a>
-    <a href="reservasi.php">Reservasi</a>
-    <a href="pembayaran.php">Pembayaran</a>
-    <a href="pelanggan.php">Pelanggan</a>
-    <a href="laporan.php">Laporan</a>
-    <a href="logout.php">Logout</a>
-</div>
-
-<div class="main-content">
-    <h1>Pembayaran</h1>
-    <p>Kelola pembayaran reservasi pelanggan StayEase.</p>
-
-    <?php if ($pesan != ""): ?>
-        <p class="reservation-message">
-            <?= htmlspecialchars($pesan) ?>
-        </p>
-    <?php endif; ?>
-
-    <div class="reservation-container">
-        <h2>Form Pembayaran</h2>
-
-        <form method="POST">
-
-            <label>Pilih Reservasi</label>
-            <select name="reservasi_id" required>
-                <option value="">-- Pilih Reservasi --</option>
-
-                <?php foreach ($daftarReservasi as $r): ?>
-                    <option value="<?= $r["id"] ?>">
-                        Reservasi #<?= $r["id"] ?>
-                        - <?= htmlspecialchars($r["nama"]) ?>
-                        - Kamar <?= htmlspecialchars($r["nomor_kamar"]) ?>
-                        - Rp<?= number_format($r["total_harga"], 0, ',', '.') ?>
-                    </option>
-                <?php endforeach; ?>
-            </select>
-
-            <label>Metode Pembayaran</label>
-            <select name="metode" required>
-                <option value="">-- Pilih Metode --</option>
-                <option value="Transfer Bank">Transfer Bank</option>
-                <option value="E-Wallet">E-Wallet</option>
-                <option value="Tunai">Tunai</option>
-            </select>
-
-            <button type="submit">Proses Pembayaran</button>
-
-        </form>
-    </div>
-
-    <div class="table-container">
-        <h2>Riwayat Pembayaran</h2>
-
-        <table class="room-table">
-            <thead>
-                <tr>
-                    <th>No.</th>
-                    <th>Nama Pelanggan</th>
-                    <th>Metode</th>
-                    <th>Jumlah</th>
-                    <th>Status</th>
-                </tr>
-            </thead>
-
-            <tbody>
-                <?php if (count($riwayat) > 0): ?>
-                    <?php $no = 1; ?>
-                    <?php foreach ($riwayat as $bayar): ?>
-                        <tr>
-                            <td><?= $no++ ?></td>
-                            <td><?= htmlspecialchars($bayar["nama"]) ?></td>
-                            <td><?= htmlspecialchars($bayar["metode"]) ?></td>
-                            <td>
-                                Rp<?= number_format($bayar["jumlah"], 0, ',', '.') ?>
-                            </td>
-                            <td><?= htmlspecialchars($bayar["status"]) ?></td>
-                        </tr>
-                    <?php endforeach; ?>
-                <?php else: ?>
-                    <tr>
-                        <td colspan="5">Belum ada pembayaran.</td>
-                    </tr>
-                <?php endif; ?>
-            </tbody>
-        </table>
-    </div>
-
-</div>
-
-</body>
-</html>
+<!DOCTYPE html><html lang="id"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>Pembayaran - StayEase</title><link rel="stylesheet" href="../assets/css/style.css"></head><body>
+<?php require __DIR__ . '/../config/sidebar.php'; ?>
+<div class="main-content"><h1>Pembayaran</h1><p>Kelola pembayaran reservasi pelanggan StayEase.</p>
+<?php if ($pesan !== ''): ?><p class="reservation-message"><?= htmlspecialchars($pesan, ENT_QUOTES, 'UTF-8') ?></p><?php endif; ?>
+<div class="reservation-container"><h2>Form Pembayaran</h2><form method="POST">
+<label for="reservasi_id">Pilih Reservasi</label><select id="reservasi_id" name="reservasi_id" required><option value="">-- Pilih Reservasi --</option>
+<?php foreach ($daftarReservasi as $r): ?><option value="<?= (int)$r['id'] ?>">Reservasi #<?= (int)$r['id'] ?> - <?= htmlspecialchars($r['nama']) ?> - Kamar <?= htmlspecialchars($r['nomor_kamar']) ?> - Rp<?= number_format($r['total_harga'],0,',','.') ?></option><?php endforeach; ?></select>
+<label for="metode">Metode Pembayaran</label><select id="metode" name="metode" required><option value="">-- Pilih Metode --</option><option>Transfer Bank</option><option>E-Wallet</option><option>Tunai</option></select>
+<button type="submit" <?= count($daftarReservasi) === 0 ? 'disabled' : '' ?>>Proses Pembayaran</button></form></div>
+<div class="table-container"><h2>Riwayat Pembayaran</h2><table class="room-table"><thead><tr><th>No.</th><th>Nama Pelanggan</th><th>Metode</th><th>Jumlah</th><th>Status</th></tr></thead><tbody>
+<?php if ($riwayat): $no=1; foreach ($riwayat as $bayar): ?><tr><td><?= $no++ ?></td><td><?= htmlspecialchars($bayar['nama']) ?></td><td><?= htmlspecialchars($bayar['metode']) ?></td><td>Rp<?= number_format($bayar['jumlah'],0,',','.') ?></td><td><?= htmlspecialchars($bayar['status']) ?></td></tr><?php endforeach; else: ?><tr><td colspan="5">Belum ada pembayaran.</td></tr><?php endif; ?>
+</tbody></table></div></div></body></html>

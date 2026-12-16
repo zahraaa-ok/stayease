@@ -1,12 +1,7 @@
 <?php
-
-require_once "Kamar.php";
-
+require_once __DIR__ . '/Kamar.php';
 class DeluxeRoom extends Kamar {
-
-    public function tampilkanInfo() {
-        return "Kamar Deluxe Nomor " . $this->nomor .
-               " - Harga Rp" . number_format($this->harga);
+    public function tampilkanInfo(): string {
+        return "Kamar Deluxe Nomor " . $this->nomor . " - Harga Rp" . number_format($this->harga, 0, ',', '.');
     }
-
 }
