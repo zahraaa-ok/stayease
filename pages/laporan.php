@@ -11,29 +11,24 @@ require_once "../config/Database.php";
 $db = new Database();
 $conn = $db->koneksi();
 
-// Menghitung total kamar
 $totalKamar = $conn->query(
     "SELECT COUNT(*) FROM kamar"
 )->fetchColumn();
 
-// Menghitung total pelanggan
 $totalPelanggan = $conn->query(
     "SELECT COUNT(*) FROM pelanggan"
 )->fetchColumn();
 
-// Menghitung total reservasi
 $totalReservasi = $conn->query(
     "SELECT COUNT(*) FROM reservasi"
 )->fetchColumn();
 
-// Menghitung total pendapatan dari pembayaran berhasil
 $totalPendapatan = $conn->query(
     "SELECT COALESCE(SUM(jumlah), 0)
      FROM pembayaran
      WHERE status = 'berhasil'"
 )->fetchColumn();
 
-// Mengambil riwayat reservasi
 $query = "
     SELECT
         r.id,

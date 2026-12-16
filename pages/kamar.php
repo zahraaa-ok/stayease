@@ -11,7 +11,6 @@ require_once "../config/Database.php";
 $db = new Database();
 $conn = $db->koneksi();
 
-// Mengambil data kamar dan tipe kamar
 $query = "SELECT kamar.*, tipe_kamar.nama_tipe,
           tipe_kamar.harga, tipe_kamar.fasilitas
           FROM kamar

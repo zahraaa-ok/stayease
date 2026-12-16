@@ -13,7 +13,6 @@ $conn = $db->koneksi();
 
 $pesan = "";
 
-// Mengambil reservasi yang belum dibayar
 $queryReservasi = "
     SELECT r.id, p.nama, k.nomor_kamar,
            r.total_harga, r.check_in, r.check_out
@@ -27,7 +26,6 @@ $queryReservasi = "
 $daftarReservasi = $conn->query($queryReservasi)
                         ->fetchAll(PDO::FETCH_ASSOC);
 
-// Memproses pembayaran
 if ($_SERVER["REQUEST_METHOD"] == "POST") {
     $reservasi_id = (int) $_POST["reservasi_id"];
     $metode = $_POST["metode"];
@@ -41,7 +39,6 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
 
         $conn->beginTransaction();
 
-        // Memeriksa reservasi
         $stmt = $conn->prepare("
             SELECT id, total_harga, status
             FROM reservasi
@@ -56,7 +53,6 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
             throw new Exception("Reservasi tidak ditemukan atau sudah dibayar.");
         }
 
-        // Menyimpan pembayaran
         $stmtBayar = $conn->prepare("
             INSERT INTO pembayaran
             (reservasi_id, metode, jumlah, status)
@@ -69,7 +65,6 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
             $reservasi["total_harga"]
         ]);
 
-        // Mengubah status reservasi
         $stmtUpdate = $conn->prepare("
             UPDATE reservasi
             SET status = 'dikonfirmasi'
@@ -83,7 +78,6 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
         $pesan = "Pembayaran berhasil dicatat! Total: Rp" .
             number_format($reservasi["total_harga"], 0, ',', '.');
 
-        // Memperbarui daftar reservasi
         $daftarReservasi = $conn->query($queryReservasi)
                                 ->fetchAll(PDO::FETCH_ASSOC);
 
@@ -96,7 +90,6 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
     }
 }
 
-// Mengambil riwayat pembayaran
 $queryRiwayat = "
     SELECT pb.id, p.nama, pb.metode,
            pb.jumlah, pb.status

@@ -13,7 +13,6 @@ $conn = $db->koneksi();
 
 $pesan = "";
 
-// Mengambil kamar yang tersedia
 $queryKamar = "SELECT kamar.id, kamar.nomor_kamar,
                tipe_kamar.nama_tipe, tipe_kamar.harga
                FROM kamar
@@ -23,7 +22,6 @@ $queryKamar = "SELECT kamar.id, kamar.nomor_kamar,
 
 $daftarKamar = $conn->query($queryKamar)->fetchAll(PDO::FETCH_ASSOC);
 
-// Memproses form reservasi
 if ($_SERVER["REQUEST_METHOD"] == "POST") {
     $nama = trim($_POST["nama"]);
     $no_hp = trim($_POST["no_hp"]);
@@ -56,7 +54,6 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
 
         $conn->beginTransaction();
 
-        // Mengunci kamar agar tidak dipesan bersamaan
         $stmtKamar = $conn->prepare(
             "SELECT kamar.id, tipe_kamar.harga
              FROM kamar
@@ -73,7 +70,6 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
 
         $totalHarga = $dataKamar["harga"] * $jumlahMalam;
 
-        // Menyimpan data pelanggan
         $stmtPelanggan = $conn->prepare(
             "INSERT INTO pelanggan (nama, no_hp, alamat)
              VALUES (?, ?, ?)"
@@ -82,7 +78,6 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
 
         $pelanggan_id = $conn->lastInsertId();
 
-        // Menyimpan data reservasi
         $stmtReservasi = $conn->prepare(
             "INSERT INTO reservasi
              (pelanggan_id, kamar_id, check_in, check_out,
@@ -98,7 +93,6 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
             $totalHarga
         ]);
 
-        // Mengubah status kamar
         $stmtUpdate = $conn->prepare(
             "UPDATE kamar SET status = 'dipesan' WHERE id = ?"
         );

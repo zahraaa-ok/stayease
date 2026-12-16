@@ -1,4 +1,3 @@
-
 <?php
 session_start();
 
@@ -8,7 +7,6 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
     $email = $_POST["email"];
     $password = $_POST["password"];
 
-    // Login sementara untuk pengujian tampilan
     if ($email == "kelompok4@stayease.com" && $password == "kelompok4") {
         $_SESSION["user"] = "Administrator";
         header("Location: dashboard.php");

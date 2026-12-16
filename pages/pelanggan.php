@@ -11,7 +11,6 @@ require_once "../config/Database.php";
 $db = new Database();
 $conn = $db->koneksi();
 
-// Mengambil data pelanggan dan jumlah reservasi
 $query = "
     SELECT
         p.id,
